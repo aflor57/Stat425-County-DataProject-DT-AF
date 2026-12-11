@@ -14,6 +14,9 @@ Because many of these predictors are correlated, we will compare multiple least 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 library(tidyverse)
+library(car)
+library(GGally)
+county_data = read_csv("county data.csv")
 ```
 
 ### Data Exploration 
@@ -23,12 +26,6 @@ When we started to explore the data we noticed various problems with it. We view
 Another thing that we noticed is that there was many predictors were right skewed or showed non-linear relationships with commute time. Log transforming them reduced influence of extreme 
 
 ```{r}
-county_data = read_csv("county data.csv")
-```
-```{r}
-library(GGally)
-
-# numeric columns only, dropping FIPS since it's an ID, not a measurement
 num_data <- county_data |>
   select(where(is.numeric), -FIPS)
 
@@ -42,25 +39,105 @@ groups <- list(
 
 plots <- map(groups, ~ ggpairs(num_data, columns = .x), progress = FALSE)
 
-plots$income_poverty   # print one at a time
+plots$income_poverty   
 plots$housing
 plots$labor
 plots$demographics
 plots$access_env
-#summary(lm(log(CommuteTime) ~ ., data = county_data |> select(-c(FIPS, County))))
 ```
-
+SIDE NOTE REMOVE LATE LOOKS LIKE LO TRANSFORM BACHELOR RATE, UNINSURED RATE, UNEMPLOYMENT RATE 25/26, 
+LABOR FORCE 25/26, MEDIAN RENT, MEDIAN HOMEVALUE, MEDIAN INCOME, PER CAPITA INCOME, Poverty Rate
 ## Statistical Methods 
 
-### Ridge
+## Methods
 
-### Multiple Least Squares 
+We plan to use the following methods: 
+
+- Multiple Least Squares Regression
+
+  We are going to fit a multiple linear regression model where predict commute time with socioeconomic, demographic, and geographic predictors. MLR provided us with a natural starting point as we can easily observe the relationship between certain predictors and commute time, and we can easily check its assumptions. We skewed predictors that we found to be right skewed in order to make their relationship with commute time more linear. Because the initial model has so many predictors and is prone to over fitting we selected predictors based on stepwise selection using AIC and BIC. AIC, which is better for predictive accuracy, tends to select more variables, while BIC, penalizes model complexity. By using both we can insure we are getting the best of both worlds. 
+
+- Ridge Regression 
+
+  Variance inflation diagnostics (VIF) indicated substantial multicollinarity among the chosen predictors. A total of 10 predictors had VIF scores over 5, and there exceeded 9. The income, housing cost, and unemployment rate are all overlapping, which was expected. Under multicolinary, multiple least squares findings become more untrustworthy, and variable selection methods may select correlated predictors. Ridge regression addresses this by it's L2 penalty which pushes predictors coefficients towards 0. Because it retains all predictors and shares weight among correlated ones, it is well suited for variables overlapping with one another. Which is why we have decided to fit a ridge regression model as well. 
+  
+  We will then compare all of our models against each other by comparing RMSE's calculated from a set of withheld observations. As this will help give us a guideline on what method is best for predicting in the real situations.  
 
 ## Model Building 
 
-### Ridge
+```{r, echo=F}
+rmse <- function(x, y) sqrt(mean((x - y)^2))
+```
+
 
 ### Multiple Least Squares 
+
+```{r, echo=F}
+test_seq = seq(10, nrow(county_data), by = 10)
+training_data = county_data[-test_seq, ] 
+test_data = county_data[test_seq, ] # extracting test data to leave out 
+```
+```{r, echo=F}
+initial_mls = lm(data = training_data, formula = CommuteTime ~ log(MedianIncome) + log(PerCapitaIncome) + log(MedianHomeValue) + log(MedianRent) + log(PovertyRate) + log(UnempRate2025) + log(UnempRate2026) + log(LaborForce2026) + log(UninsuredRate) + log(BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + State + MetroStatus)
+```
+
+```{r, echo=F}
+aic_mod = step(initial_mls, direction = "both", trace = 0)
+```
+
+#### The model selected by AIC is:
+
+$$
+\begin{aligned}
+\text{CommuteTime} ={}& \beta_0 + \beta_1 \log(\text{MedianIncome}) + \beta_2 \log(\text{MedianHomeValue}) \\
+& + \beta_3 \log(\text{MedianRent}) + \beta_4 \log(\text{UnempRate2025}) + \beta_5 \log(\text{BachelorRate}) \\
+& + \beta_6 \,\text{HomeownershipRate} + \beta_7 \,\text{AnnualPrecip} + \beta_8 \,\text{AvgTemp} \\
+& + \beta_9 \,\text{HighSchoolRate} + \beta_{10} \,\text{Age65Plus} + \beta_{11} \,\text{Under18} \\
+& + \beta_{12} \,\text{BroadbandRate} + \beta_{13} \,\text{MetroStatus} + \varepsilon
+\end{aligned}
+$$
+AIC = `r AIC(aic_mod)``
+
+```{r, echo=F}
+aic_mod = lm(data = training_data, formula = formula(aic_mod))
+plot(aic_mod)
+```
+
+Plots suggest little evidence of multicolineaty, autocorrelation, or non normality. 
+
+```{r, echo=F}
+bic_mod = step(initial_mls, direction = "both", k = log(nrow(training_data)), trace = 0)
+```
+
+#### The model selected by BIC is:
+
+$$
+\begin{aligned}
+\text{CommuteTime} ={}& \beta_0 + \beta_1 \log(\text{MedianIncome}) + \beta_2 \log(\text{MedianHomeValue}) \\
+& + \beta_3 \log(\text{UnempRate2025}) + \beta_4 \log(\text{BachelorRate}) + \beta_5 \,\text{HomeownershipRate} \\
+& + \beta_6 \,\text{AnnualPrecip} + \beta_7 \,\text{HighSchoolRate} + \beta_8 \,\text{Age65Plus} \\
+& + \beta_9 \,\text{Under18} + \beta_{10} \,\text{BroadbandRate} + \beta_{11} \,\text{MetroStatus} + \varepsilon
+\end{aligned}
+$$
+BIC = `r BIC(bic_mod)`
+
+```{r, echo=F}
+bic_mod = lm(data = training_data, formula = formula(bic_mod))
+plot(bic_mod)
+```
+
+Plots suggest little evidence of multicolineaty, autocorrelation, or non normality. 
+
+### Ridge
+
+### Model Performance 
+
+```{r, echo=F}
+paste("BIC Model RMSE:", rmse(predict(bic_mod, test_data), test_data$CommuteTime))
+paste("AIC Model RMSE:", rmse(predict(aic_mod, test_data), test_data$CommuteTime))
+paste("Ridge Model RMSE")
+paste("Null Model RMSE: ", rmse(predict(lm(data = training_data, formula = CommuteTime ~ 1), test_data), test_data$CommuteTime))
+```
 
 ## Results 
 
