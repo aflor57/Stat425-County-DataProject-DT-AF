@@ -1,30 +1,71 @@
 ---
 title: "Predicting Commute Time"
-author: "Andy Flores & Dillion Tan"
+author: "Andy Flores & Dillon Tan"
 date: "`r Sys.Date()`"
 output: html_document
 ---
 
+## Introduction 
+
+Commute time affects household well being, traffic demand, transportation and urban planning, and it varies greatly from county to county. This report uses the County Data set to predict commute time by using state, median income, per capita income, poverty rate, median home value, median rent, unemployment rate, labor force size, age, education rate, homeowner shape rate, broadband rate, uninsured rate, average temperature, annual precipitation, census region, census division, and metro status as predictors.
+
+Because many of these predictors are correlated, we will compare multiple least squares with ridge regression and evaluate each model using cross-validated RMSE. The goal is to create model that predicts commute time accurately and shows which predictors matter the most. 
+
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 ```
 
-## R Markdown
+### Data Exploration 
 
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+When we started to explore the data we noticed various problems with it. We viewed many outliers, many of which were input errors made by fellow students. For example one student reported a county's average commute time at 1500 minutes which is impossible, so we decided to correct these types of errors. 
 
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+Another thing that we noticed is that there was many predictors were right skewed or showed non-linear relationships with commute time. Log transforming them reduced influence of extreme 
 
-```{r cars}
-summary(cars)
+```{r}
+county_data = read_csv("county data.csv")
+```
+```{r}
+library(GGally)
+
+# numeric columns only, dropping FIPS since it's an ID, not a measurement
+num_data <- county_data |>
+  select(where(is.numeric), -FIPS)
+
+groups <- list(
+  income_poverty = c("CommuteTime", "MedianIncome", "PerCapitaIncome", "PovertyRate"),
+  housing        = c("CommuteTime", "MedianHomeValue", "MedianRent", "HomeownershipRate"),
+  labor          = c("CommuteTime", "UnempRate2025", "UnempRate2026", "LaborForce2026", "Unemployed2026"),
+  demographics   = c("CommuteTime", "BachelorRate", "HighSchoolRate", "Age65Plus", "Under18"),
+  access_env     = c("CommuteTime", "BroadbandRate", "UninsuredRate", "AvgTemp", "AnnualPrecip")
+)
+
+plots <- map(groups, ~ ggpairs(num_data, columns = .x), progress = FALSE)
+
+plots$income_poverty   # print one at a time
+plots$housing
+plots$labor
+plots$demographics
+plots$access_env
+#summary(lm(log(CommuteTime) ~ ., data = county_data |> select(-c(FIPS, County))))
 ```
 
-## Including Plots
+## Statistical Methods 
 
-You can also embed plots, for example:
+### Ridge
 
-```{r pressure, echo=FALSE}
-plot(pressure)
-```
+### Multiple Least Squares 
 
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+## Model Building 
+
+### Ridge
+
+### Multiple Least Squares 
+
+## Results 
+
+## Interpretation 
+
+## Conclusions 
+
+## Limitations 
