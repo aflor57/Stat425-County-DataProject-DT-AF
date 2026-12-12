@@ -21,11 +21,11 @@ library(GGally)
 county_data = read_csv("county data.csv")
 ```
 
-### Data Exploration 
+## Data Exploration 
 
 When we started to explore the data we noticed various problems with it. We viewed many outliers, many of which were input errors made by fellow students. For example one student reported a county's average commute time at 1500 minutes which is impossible, so we decided to correct these types of errors. 
 
-Another thing that we noticed is that there was many predictors were right skewed or showed non-linear relationships with commute time. Log transforming them reduced influence of extreme 
+Another thing that we noticed is that there was many predictors were right skewed or showed non-linear relationships with commute time. Log transforming them reduced influence of extreme talk TALK ABT VIF PROBALY IDK AND OTHER STUFF SHOW PLOTS HERE BUT THEY ARE SO FAT 
 
 ```{r, echo=F, include=F}
 num_data <- county_data |>
