@@ -159,7 +159,7 @@ y_test <- test_data$CommuteTime
 predictions <- predict(cv.ridge, s = best_lambda, newx = x_test)
 ```
 
-  We fit the ridge model on training data, using the same predictors as the full model, including our log transformed variables. The penalty parameter λ was chosen based on the value that minimized cross-validated error (λ = `r best_lambda`). 
+  We fit the ridge model on training data, using the same predictors as the full model, including our log transformed variables. The penalty parameter lambda was chosen based on the value that minimized cross-validated error (lambda = `r best_lambda`). 
 
 ```{r, echo = F}
 x_test <- model.matrix(CommuteTime ~ MedianIncome + (PerCapitaIncome) + (MedianHomeValue) + (MedianRent) + (PovertyRate) + (UnempRate2025) + (UnempRate2026) + (LaborForce2026) + (UninsuredRate) + (BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + MetroStatus + CensusRegion, test_data)[,-1]
