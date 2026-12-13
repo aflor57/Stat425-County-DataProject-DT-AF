@@ -21,6 +21,7 @@ library(tidyverse)
 library(car)
 library(GGally)
 library(glmnet)
+library(knitr)
 county_data = read_csv("county data.csv")
 ```
 
@@ -52,18 +53,24 @@ plots$housing
 
 In many of the distribution plots many of our variables are right-skewed and have non-linear relationships with commute-time. To combat this we will log scale many of income, housing, and employment variables this variables in-order to have more normally distributed predictors.  
 
-We first need to find the VIF diagnostics in order to further examine the level of multicollinearity that the model faces.
+Next we fit a full a model on the training data (using our previously noted log transformations) as a diagnostic tool to asses regression assumptions. Our Residuals vs. Fitted plot indicated no clear pattern, the Q-Q plot demonstrated a straight shape until the end where it flairs slightly, and the Residuals vs Leverage plot showed no influential points. Looking at the VIF scores of each predictor we note that log(MedianIncome) and log(MedianRent) have VIFs greater than 5. Suggesting moderate multicollinearity. 
 
 ```{r, echo=F}
 test_seq = seq(10, nrow(county_data), by = 10)
 training_data = county_data[-test_seq, ] 
 test_data = county_data[test_seq, ] # extracting test data to leave out 
-initial_model <- lm(data = training_data, formula = CommuteTime ~ MedianIncome + (PerCapitaIncome) + (MedianHomeValue) + (MedianRent) + (PovertyRate) + (UnempRate2025) + (UnempRate2026) + (LaborForce2026) + (UninsuredRate) + (BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + MetroStatus)
-vif_values <- vif(initial_model)
-print(vif_values)
+initial_mls = lm(data = training_data, formula = CommuteTime ~ log(MedianIncome) + log(PerCapitaIncome) + log(MedianHomeValue) + log(MedianRent) + log(PovertyRate) + log(UnempRate2025) + log(UnempRate2026) + log(LaborForce2026) + log(UninsuredRate) + log(BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + CensusRegion + MetroStatus)
+vif_values <- vif(initial_mls)
+vif_table <- data.frame(
+  VIF = round(vif_values[, "GVIF"], 2),
+  Df = vif_values[, "Df"]
+)
+kable(vif_table)
+```
+```{r, echo = F, include = F}
+plot(initial_mls)
 ```
 
-MedianIncome and MedianRent both >= 5, indicating moderate collinearity.
 
 ## Methods
 
@@ -71,11 +78,13 @@ We plan to use the following methods:
 
 - Multiple Least Squares Regression
 
-  We are going to fit a multiple linear regression model where predict commute time with socioeconomic, demographic, and geographic predictors. MLR provided us with a natural starting point as we can easily observe the relationship between certain predictors and commute time, and we can easily check its assumptions. We skewed predictors that we found to be right skewed in order to make their relationship with commute time more linear. Because the initial model has so many predictors and is prone to over fitting we selected predictors based on stepwise selection using AIC and BIC. AIC, which is better for predictive accuracy, tends to select more variables, while BIC, penalizes model complexity. By using both we can insure we are getting the best of both worlds. 
+  We are going to fit a multiple linear regression model where predict commute time with socioeconomic, demographic, and geographic predictors. MLR provided us with a natural starting point as we can easily observe the relationship between certain predictors and commute time, and we can easily check its assumptions. We logged predictors that we found to be right skewed in order to make their relationship with commute time more linear. Because the initial model has so many predictors and is prone to over fitting we selected predictors based on stepwise selection using AIC and BIC. AIC, which is better for predictive accuracy, tends to select more variables, while BIC, penalizes model complexity. By using both we can insure we are getting the best of both worlds. 
 
 - Ridge Regression 
 
   Variance inflation diagnostics (VIF) indicated substantial multicollinearity among the chosen predictors. A total of 10 predictors had VIF scores over 5, and there exceeded 9. The income, housing cost, and unemployment rate are all overlapping, which was expected. Under multicollinearity, multiple least squares findings become more untrustworthy, and variable selection methods may select correlated predictors. Ridge regression addresses this by it's L2 penalty which pushes predictors coefficients towards 0. Because it retains all predictors and shares weight among correlated ones, it is well suited for variables overlapping with one another. Which is why we have decided to fit a ridge regression model as well. 
+  
+- Model Testing
   
   We will then compare all of our models against each other by comparing RMSE's calculated from a set of withheld observations. As this will help give us a guideline on what method is best for predicting in the real situations.  
 
@@ -88,13 +97,9 @@ rmse <- function(x, y) sqrt(mean((x - y)^2))
 
 ### Multiple Least Squares 
 
-```{r, echo=F, include = F}
-initial_mls = lm(data = training_data, formula = CommuteTime ~ log(MedianIncome) + log(PerCapitaIncome) + log(MedianHomeValue) + log(MedianRent) + log(PovertyRate) + log(UnempRate2025) + log(UnempRate2026) + log(LaborForce2026) + log(UninsuredRate) + log(BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + CensusRegion + MetroStatus)
-plot(initial_mls)
-```
-
 ```{r, echo=F}
 aic_mod = step(initial_mls, direction = "both", trace = 0)
+#formula(aic_mod)
 ```
 
 #### The model selected by AIC is:
@@ -154,7 +159,7 @@ y_test <- test_data$CommuteTime
 predictions <- predict(cv.ridge, s = best_lambda, newx = x_test)
 ```
 
-Best lambda: `r best_lambda`
+  We fit the ridge model on training data, using the same predictors as the full model, including our log transformed variables. The penalty parameter λ was chosen based on the value that minimized cross-validated error (λ = `r best_lambda`). 
 
 ```{r, echo = F}
 x_test <- model.matrix(CommuteTime ~ MedianIncome + (PerCapitaIncome) + (MedianHomeValue) + (MedianRent) + (PovertyRate) + (UnempRate2025) + (UnempRate2026) + (LaborForce2026) + (UninsuredRate) + (BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + MetroStatus + CensusRegion, test_data)[,-1]
@@ -165,13 +170,13 @@ predictions <- predict(cv.ridge, s = best_lambda, newx = x_test)
 
 ridge_rmse <- sqrt(mean((y_test - predictions)^2))
 
-plot_model <- training_data %>%
-  select(-c(County, State, FIPS, CommuteTime, CensusRegion, CensusDivision))
+#plot_model <- training_data %>%
+#  select(-c(County, State, FIPS, CommuteTime, CensusRegion, CensusDivision))
 
-cv_fit <- cv.glmnet(xridge, yridge, alpha = 0)
+#cv_fit <- cv.glmnet(xridge, yridge, alpha = 0)
     
-plot(cv_fit$glmnet.fit, xvar = "lambda", label = TRUE)
-#colnames(plot_model)
+par(mar = c(5, 4, 1, 2))
+plot(cv.ridge, main = "Cross-Validated MSE Across Penalty Values")
 ```
 
 
