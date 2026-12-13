@@ -7,6 +7,8 @@ output:
   html_document: default
 ---
 
+\newpage
+
 ## Introduction 
 
 Commute time affects household well being, traffic demand, transportation and urban planning, and it varies greatly from county to county. This report uses the County Data set to predict commute time by using state, median income, per capita income, poverty rate, median home value, median rent, unemployment rate, labor force size, age, education rate, homeowner shape rate, broadband rate, uninsured rate, average temperature, annual precipitation, census region, census division, and metro status as predictors.
@@ -18,16 +20,19 @@ knitr::opts_chunk$set(echo = TRUE)
 library(tidyverse)
 library(car)
 library(GGally)
+library(glmnet)
 county_data = read_csv("county data.csv")
 ```
 
 ## Data Exploration 
 
-When we started to explore the data we noticed various problems with it. We viewed many outliers, many of which were input errors made by fellow students. For example one student reported a county's average commute time at 1500 minutes which is impossible, so we decided to correct these types of errors. 
+When we started to explore the data we noticed various problems with it. We viewed many outliers, many of which were input errors made by fellow students. We caught the following observations and updated them according: 
 
-Another thing that we noticed is that there was many predictors were right skewed or showed non-linear relationships with commute time. Log transforming them reduced influence of extreme talk TALK ABT VIF PROBALY IDK AND OTHER STUFF SHOW PLOTS HERE BUT THEY ARE SO FAT 
+  - Commute Time observation suggesting Cass County, IN was 1500. 
+  - Median Home Value observation of Richmond County, NY forgot a 0.
+  - Bachelor Rate and High School Rate of Benton County, MO, were accidentally swapped.
 
-```{r, echo=F, include=F}
+```{r, echo=F, fig.width=5, fig.height=3.5, fig.align="center"}
 num_data <- county_data |>
   select(where(is.numeric), -FIPS)
 
@@ -41,15 +46,24 @@ groups <- list(
 
 plots <- map(groups, ~ ggpairs(num_data, columns = .x), progress = FALSE)
 
-plots$income_poverty   
+plots$income_poverty
 plots$housing
-plots$labor
-plots$demographics
-plots$access_env
 ```
-SIDE NOTE REMOVE LATE LOOKS LIKE LO TRANSFORM BACHELOR RATE, UNINSURED RATE, UNEMPLOYMENT RATE 25/26, 
-LABOR FORCE 25/26, MEDIAN RENT, MEDIAN HOMEVALUE, MEDIAN INCOME, PER CAPITA INCOME, Poverty Rate
-## Statistical Methods 
+
+In many of the distribution plots many of our variables are right-skewed and have non-linear relationships with commute-time. To combat this we will log scale many of income, housing, and employment variables this variables in-order to have more normally distributed predictors.  
+
+We first need to find the VIF diagnostics in order to further examine the level of multicollinearity that the model faces.
+
+```{r, echo=F}
+test_seq = seq(10, nrow(county_data), by = 10)
+training_data = county_data[-test_seq, ] 
+test_data = county_data[test_seq, ] # extracting test data to leave out 
+initial_model <- lm(data = training_data, formula = CommuteTime ~ MedianIncome + (PerCapitaIncome) + (MedianHomeValue) + (MedianRent) + (PovertyRate) + (UnempRate2025) + (UnempRate2026) + (LaborForce2026) + (UninsuredRate) + (BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + MetroStatus)
+vif_values <- vif(initial_model)
+print(vif_values)
+```
+
+MedianIncome and MedianRent both >= 5, indicating moderate collinearity.
 
 ## Methods
 
@@ -61,7 +75,7 @@ We plan to use the following methods:
 
 - Ridge Regression 
 
-  Variance inflation diagnostics (VIF) indicated substantial multicollinarity among the chosen predictors. A total of 10 predictors had VIF scores over 5, and there exceeded 9. The income, housing cost, and unemployment rate are all overlapping, which was expected. Under multicolinary, multiple least squares findings become more untrustworthy, and variable selection methods may select correlated predictors. Ridge regression addresses this by it's L2 penalty which pushes predictors coefficients towards 0. Because it retains all predictors and shares weight among correlated ones, it is well suited for variables overlapping with one another. Which is why we have decided to fit a ridge regression model as well. 
+  Variance inflation diagnostics (VIF) indicated substantial multicollinearity among the chosen predictors. A total of 10 predictors had VIF scores over 5, and there exceeded 9. The income, housing cost, and unemployment rate are all overlapping, which was expected. Under multicollinearity, multiple least squares findings become more untrustworthy, and variable selection methods may select correlated predictors. Ridge regression addresses this by it's L2 penalty which pushes predictors coefficients towards 0. Because it retains all predictors and shares weight among correlated ones, it is well suited for variables overlapping with one another. Which is why we have decided to fit a ridge regression model as well. 
   
   We will then compare all of our models against each other by comparing RMSE's calculated from a set of withheld observations. As this will help give us a guideline on what method is best for predicting in the real situations.  
 
@@ -74,13 +88,9 @@ rmse <- function(x, y) sqrt(mean((x - y)^2))
 
 ### Multiple Least Squares 
 
-```{r, echo=F}
-test_seq = seq(10, nrow(county_data), by = 10)
-training_data = county_data[-test_seq, ] 
-test_data = county_data[test_seq, ] # extracting test data to leave out 
-```
-```{r, echo=F}
-initial_mls = lm(data = training_data, formula = CommuteTime ~ log(MedianIncome) + log(PerCapitaIncome) + log(MedianHomeValue) + log(MedianRent) + log(PovertyRate) + log(UnempRate2025) + log(UnempRate2026) + log(LaborForce2026) + log(UninsuredRate) + log(BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + State + MetroStatus)
+```{r, echo=F, include = F}
+initial_mls = lm(data = training_data, formula = CommuteTime ~ log(MedianIncome) + log(PerCapitaIncome) + log(MedianHomeValue) + log(MedianRent) + log(PovertyRate) + log(UnempRate2025) + log(UnempRate2026) + log(LaborForce2026) + log(UninsuredRate) + log(BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + CensusRegion + MetroStatus)
+plot(initial_mls)
 ```
 
 ```{r, echo=F}
@@ -100,12 +110,13 @@ $$
 $$
 AIC = `r AIC(aic_mod)``
 
-```{r, echo=F, include=F}
+```{r, echo=F, include = F}
 aic_mod = lm(data = training_data, formula = formula(aic_mod))
+vif(aic_mod)
 plot(aic_mod)
 ```
 
-Plots suggest little evidence of multicolineaty, autocorrelation, or non normality. 
+  For the AIC model there where no major violations of linearity, constant variance, or normality of residuals, and no influential points. There was one instance of a VIF being above 5, which was for log(MedianIncome) (VIF = 7.5), suggesting moderate multicollinearity. Since our main goal is prediction and this was the only instance of VIF exceeding 5 in our model we decided to keep it. 
 
 ```{r, echo=F}
 bic_mod = step(initial_mls, direction = "both", k = log(nrow(training_data)), trace = 0)
@@ -123,28 +134,83 @@ $$
 $$
 BIC = `r BIC(bic_mod)`
 
-```{r, echo=F, include=F}
+```{r, echo=F, include = F}
 bic_mod = lm(data = training_data, formula = formula(bic_mod))
+vif(bic_mod)
 plot(bic_mod)
 ```
 
-Plots suggest little evidence of multicolineaty, autocorrelation, or non normality. 
+For the AIC model there where no major violations of linearity, constant variance, or normality of residuals, and no influential points. There was one instance of a VIF being above 5, which was for log(MedianIncome) (VIF = 5.2), suggesting moderate multicollinearity. Since our main goal is prediction and this was the only instance of VIF exceeding 5 in our model we decided to keep it. 
 
 ### Ridge
 
-### Model Performance 
-
-```{r, echo=F}
-paste("BIC Model RMSE:", rmse(predict(bic_mod, test_data), test_data$CommuteTime))
-paste("AIC Model RMSE:", rmse(predict(aic_mod, test_data), test_data$CommuteTime))
-paste("Ridge Model RMSE")
-paste("Null Model RMSE: ", rmse(predict(lm(data = training_data, formula = CommuteTime ~ 1), test_data), test_data$CommuteTime))
+```{r, echo = F, include = F}
+xridge <- model.matrix(CommuteTime ~ MedianIncome + (PerCapitaIncome) + (MedianHomeValue) + (MedianRent) + (PovertyRate) + (UnempRate2025) + (UnempRate2026) + (LaborForce2026) + (UninsuredRate) + (BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + MetroStatus + CensusRegion, training_data)[,-1]
+yridge <- training_data$CommuteTime
+cv.ridge <- cv.glmnet(xridge, yridge, alpha = 0)
+best_lambda <- cv.ridge$lambda.min
+x_test <- model.matrix(CommuteTime ~ MedianIncome + (PerCapitaIncome) + (MedianHomeValue) + (MedianRent) + (PovertyRate) + (UnempRate2025) + (UnempRate2026) + (LaborForce2026) + (UninsuredRate) + (BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + MetroStatus + CensusRegion, test_data)[,-1]
+y_test <- test_data$CommuteTime
+predictions <- predict(cv.ridge, s = best_lambda, newx = x_test)
 ```
+
+Best lambda: `r best_lambda`
+
+```{r, echo = F}
+x_test <- model.matrix(CommuteTime ~ MedianIncome + (PerCapitaIncome) + (MedianHomeValue) + (MedianRent) + (PovertyRate) + (UnempRate2025) + (UnempRate2026) + (LaborForce2026) + (UninsuredRate) + (BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + MetroStatus + CensusRegion, test_data)[,-1]
+
+y_test <- test_data$CommuteTime
+
+predictions <- predict(cv.ridge, s = best_lambda, newx = x_test)
+
+ridge_rmse <- sqrt(mean((y_test - predictions)^2))
+
+plot_model <- training_data %>%
+  select(-c(County, State, FIPS, CommuteTime, CensusRegion, CensusDivision))
+
+cv_fit <- cv.glmnet(xridge, yridge, alpha = 0)
+    
+plot(cv_fit$glmnet.fit, xvar = "lambda", label = TRUE)
+#colnames(plot_model)
+```
+
 
 ## Results 
 
-## Interpretation 
+### Model Performance 
+
+```{r, echo = F}
+set.seed(713)
+BIC_Model_RMSE = rmse(predict(bic_mod, test_data), test_data$CommuteTime) 
+AIC_Model_RMSE = rmse(predict(aic_mod, test_data), test_data$CommuteTime) 
+Ridge_Model_RMSE = rmse(predictions, y_test)
+Null_Model_RMSE = rmse(predict(lm(data = training_data, formula = CommuteTime ~ 1), test_data), test_data$CommuteTime)
+```
+
+| Model | Test RMSE |
+|-------|-----------|
+| BIC   | `r round(BIC_Model_RMSE, 2)` |
+| AIC   | `r round(AIC_Model_RMSE, 2)` |
+| Ridge | `r round(Ridge_Model_RMSE, 2)` |
+| Null  | `r round(Null_Model_RMSE, 2)` |
+
+
+### Interpretations 
+
+```{r, echo = F}
+improvement  = round((Null_Model_RMSE - Ridge_Model_RMSE) / Null_Model_RMSE * 100, 2)
+```
+
+All the models performed very similar to one another, with the ridge model performing the best having a test RMSE of about `r round(Ridge_Model_RMSE, 2)`. Using a null model as a baseline we get an RMSE of `r round(Null_Model_RMSE, 2)`. Ridge therefore reduces prediction error by about `r improvement`% relative to the null model, which is a moderate improvement. In context this means that the ridge model was able to reduce on average model error by `r round(Null_Model_RMSE - Ridge_Model_RMSE, 2)` minutes per prediction. 
 
 ## Conclusions 
 
-## Limitations 
+Of the models we compared, ridge regression predicted commute time the best, with a test RMSE of `r round(Ridge_Model_RMSE, 2)` minutes versus `r round(Null_Model_RMSE, 2)` minutes for the null model. The differences between our AIC, BIC, and Ridge models were different were small, suggesting that the choice of methods mattered less than the actual predictors themselves. Overall our predictors were able to predict commute times in a meaningful but moderate way.     
+
+## Limitations
+
+A key limitation within our project is our utilization of the Ridge model. While it did improve upon RMSE, it was not a major improvement over our AIC or BIC models. We observed the three models to be relatively the same, and while there was improvement over the null-model, it calls into question the usefulness in using any of the three models over another.
+
+Within the prediction of commute time itself also involves some limitations. The predictors of AvgTemp and AnnualPrecipitation had by far the largest correlations with CommuteTime, and were included in both the AIC and BIC models. However, we cannot conclude causation from correlation, as weather is more of an indication of location rather than being a good predictor of commute. This is why we chose to include CensusRegion, as we wanted to indicate how location impacts and improves the prediction of an indivdiual's commute. 
+
+Another major limitation of this project included the data cleaning process. Due to the U.S. Census QuickFacts site being down at the time of cleaning, there was difficulty in finding reliable numbers from a consistent source when unusual observations were caught. Another problem was the methodology we utilized in order to find these observations. The process of z-scores in order to find which specific inputs stood out the most from the rest of column only works for extreme points. If a data input is wrong, but its still within a reasonable range for that column, our cleaning will not catch it. 
