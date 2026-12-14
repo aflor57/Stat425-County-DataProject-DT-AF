@@ -3,8 +3,8 @@ title: "Predicting Commute Time"
 author: "Andy Flores & Dillon Tan"
 date: "`r Sys.Date()`"
 output:
-  html_document: default
   pdf_document: default
+  html_document: default
 ---
 
 \newpage
@@ -171,7 +171,7 @@ y_test <- test_data$CommuteTime
 predictions <- predict(cv.ridge, s = best_lambda, newx = x_test)
 ```
 
-  We fit the ridge model on training data, using the same predictors as the full model, including our log transformed variables. The penalty parameter lambda was chosen based on the value that minimized cross-validated error (lambda = `r best_lambda`). 
+  We fit the ridge model on training data, using the same predictors as the full model, including our log transformed variables. The penalty parameter lambda was chosen based on the value that minimized cross-validated error (lambda = `r best_lambda`). At the chosen lambda all predictors remain in the model, with each varying in size. 
 
 ```{r, echo = F}
 x_test <- model.matrix(CommuteTime ~ MedianIncome + (PerCapitaIncome) + (MedianHomeValue) + (MedianRent) + (PovertyRate) + (UnempRate2025) + (UnempRate2026) + (LaborForce2026) + (UninsuredRate) + (BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + MetroStatus + CensusRegion, test_data)[,-1]
@@ -187,8 +187,33 @@ ridge_rmse <- sqrt(mean((y_test - predictions)^2))
 
 #cv_fit <- cv.glmnet(xridge, yridge, alpha = 0)
     
-par(mar = c(5, 4, 1, 2))
-plot(cv.ridge, main = "Cross-Validated MSE Across Penalty Values")
+xridge <- model.matrix(CommuteTime ~ MedianIncome + (PerCapitaIncome) + (MedianHomeValue) + (MedianRent) + (PovertyRate) + (UnempRate2025) + (UnempRate2026) + (LaborForce2026) + (UninsuredRate) + (BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + MetroStatus + CensusRegion, training_data)[,-1]
+
+yridge <- training_data$CommuteTime
+
+cv.ridge <- cv.glmnet(xridge, yridge, alpha = 0)
+best_lambda <- cv.ridge$lambda.min
+
+#coef(cv.ridge, s = "lambda.min")
+
+
+x_test <- model.matrix(CommuteTime ~ MedianIncome + (PerCapitaIncome) + (MedianHomeValue) + (MedianRent) + (PovertyRate) + (UnempRate2025) + (UnempRate2026) + (LaborForce2026) + (UninsuredRate) + (BachelorRate) + HomeownershipRate + AnnualPrecip + AvgTemp + HighSchoolRate + Age65Plus + Under18 + BroadbandRate + MetroStatus + CensusRegion, test_data)[,-1]
+
+y_test <- test_data$CommuteTime
+
+predictions <- predict(cv.ridge, s = best_lambda, newx = x_test)
+
+plot_model <- training_data %>%
+  select(-c(County, State, FIPS, CommuteTime, CensusDivision))
+
+fit <- cv.ridge$glmnet.fit
+cols <- rainbow(nrow(fit$beta))
+
+par(mar = c(5, 4, 4, 10), xpd = TRUE)
+plot(fit, xvar = "lambda", col = cols, main = "")
+legend("topright", inset = c(-0.3, 0), legend = rownames(fit$beta),
+       col = cols, lty = 1, cex = 0.5)
+title("Ridge Regression Coefficient Paths", line = 2.5)
 ```
 
 
@@ -231,3 +256,7 @@ A key limitation within our project is our utilization of the Ridge model. While
 Within the prediction of commute time itself also involves some limitations. The predictors of AvgTemp and AnnualPrecipitation had by far the largest correlations with CommuteTime, and were included in both the AIC and BIC models. However, we cannot conclude causation from correlation, as weather is more of an indication of location rather than being a good predictor of commute. This is why we chose to include CensusRegion, as we wanted to indicate how location impacts and improves the prediction of an indivdiual's commute. 
 
 Another major limitation of this project included the data cleaning process. Due to the U.S. Census QuickFacts site being down at the time of cleaning, there was difficulty in finding reliable numbers from a consistent source when unusual observations were caught. Another problem was the methodology we utilized in order to find these observations. The process of z-scores in order to find which specific inputs stood out the most from the rest of column only works for extreme points. If a data input is wrong, but its still within a reasonable range for that column, our cleaning will not catch it. 
+
+## Next Steps
+
+Possible next steps for our project would be to include other interesting predictors that the county data set did not contain Adding in a predictor such as proximity to major city, or presence of public transportation. Another key consideration is running our previously considered models such as Principal Components Analysis to get the weighted blend of our predictors. Other possibilities for next steps include an expansion of our analysis into more counties than just our 704 in the United States.
