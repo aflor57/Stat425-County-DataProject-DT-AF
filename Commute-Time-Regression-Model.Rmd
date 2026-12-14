@@ -27,7 +27,7 @@ county_data = read_csv("county data.csv")
 
 ## Data Exploration 
 
-```{r, echo = F}
+```{r, echo = F, include = F}
 county_data_og <- read_csv("county_data_original.csv")
 skewed <- c("MedianHomeValue", "MedianRent", "LaborForce2026", "Unemployed2026")
 county_data_og %>%
@@ -63,7 +63,7 @@ plots$housing
 
 In many of the distribution plots many of our variables are right-skewed and have non-linear relationships with commute-time. To combat this we will log scale many of income, housing, and employment variables this variables in-order to have more normally distributed predictors.  
 
-Next we fit a full a model on the training data (using our previously noted log transformations) as a diagnostic tool to asses regression assumptions. Our Residuals vs. Fitted plot indicated no clear pattern, the Q-Q plot demonstrated a straight shape until the end where it flairs slightly, and the Residuals vs Leverage plot showed no influential points. Looking at the VIF scores of each predictor we note that log(MedianIncome) and log(MedianRent) have VIFs greater than 5. Suggesting moderate multicollinearity. 
+Next we fit a full a model on the training data (using our previously noted log transformations) as a diagnostic tool to asses regression assumptions. Our Residuals vs. Fitted plot indicated no clear pattern, the Q-Q plot demonstrated a straight shape until the end where it flairs slightly, and the Residuals vs Leverage plot showed no influential points. Looking at the VIF scores of each predictor we note that log(MedianIncome), log(MedianRent), log(MedianHomeValue), and log(PerCapitaIncome) have VIFs greater than 5. Suggesting moderate multicollinearity. 
 
 ```{r, echo=F}
 test_seq = seq(10, nrow(county_data), by = 10)
@@ -117,10 +117,10 @@ aic_mod = step(initial_mls, direction = "both", trace = 0)
 $$
 \begin{aligned}
 \text{CommuteTime} ={}& \beta_0 + \beta_1 \log(\text{MedianIncome}) + \beta_2 \log(\text{MedianHomeValue}) \\
-& + \beta_3 \log(\text{MedianRent}) + \beta_4 \log(\text{UnempRate2025}) + \beta_5 \log(\text{BachelorRate}) \\
-& + \beta_6 \,\text{HomeownershipRate} + \beta_7 \,\text{AnnualPrecip} + \beta_8 \,\text{AvgTemp} \\
-& + \beta_9 \,\text{HighSchoolRate} + \beta_{10} \,\text{Age65Plus} + \beta_{11} \,\text{Under18} \\
-& + \beta_{12} \,\text{BroadbandRate} + \beta_{13} \,\text{MetroStatus} + \varepsilon
+&+ \beta_3 \log(\text{MedianRent}) + \beta_4 \log(\text{UnempRate2025}) + \beta_5 \log(\text{UnempRate2026}) \\
+&+ \beta_6 \log(\text{BachelorRate}) + \beta_7\,\text{HomeownershipRate} + \beta_8\,\text{AnnualPrecip} \\
+&+ \beta_9\,\text{HighSchoolRate} + \beta_{10}\,\text{Age65Plus} + \beta_{11}\,\text{Under18} \\
+&+ \beta_{12}\,\text{BroadbandRate} + \beta_{13}\,\text{CensusRegion} + \beta_{14}\,\text{MetroStatus} + \varepsilon
 \end{aligned}
 $$
 AIC = `r AIC(aic_mod)``
@@ -131,10 +131,11 @@ vif(aic_mod)
 plot(aic_mod)
 ```
 
-  For the AIC model there where no major violations of linearity, constant variance, or normality of residuals, and no influential points. There was one instance of a VIF being above 5, which was for log(MedianIncome) (VIF = 7.5), suggesting moderate multicollinearity. Since our main goal is prediction and this was the only instance of VIF exceeding 5 in our model we decided to keep it. 
+  For the AIC model there where no major violations of linearity, constant variance, or normality of residuals, and no influential points. There was 3 instances of a VIF being above 5, which was log(MedianIncome), log(MedianHomeValue), and log(MedianRent), suggesting moderate multicollinearity. Since our main goal is prediction and none of them exceeded 5 by a wide margin we kept them 
 
 ```{r, echo=F}
 bic_mod = step(initial_mls, direction = "both", k = log(nrow(training_data)), trace = 0)
+formula(bic_mod)
 ```
 
 #### The model selected by BIC is:
@@ -142,9 +143,10 @@ bic_mod = step(initial_mls, direction = "both", k = log(nrow(training_data)), tr
 $$
 \begin{aligned}
 \text{CommuteTime} ={}& \beta_0 + \beta_1 \log(\text{MedianIncome}) + \beta_2 \log(\text{MedianHomeValue}) \\
-& + \beta_3 \log(\text{UnempRate2025}) + \beta_4 \log(\text{BachelorRate}) + \beta_5 \,\text{HomeownershipRate} \\
-& + \beta_6 \,\text{AnnualPrecip} + \beta_7 \,\text{HighSchoolRate} + \beta_8 \,\text{Age65Plus} \\
-& + \beta_9 \,\text{Under18} + \beta_{10} \,\text{BroadbandRate} + \beta_{11} \,\text{MetroStatus} + \varepsilon
+&+ \beta_3 \log(\text{UnempRate2025}) + \beta_4 \log(\text{BachelorRate}) \\
+&+ \beta_5\,\text{HomeownershipRate} + \beta_6\,\text{AnnualPrecip} + \beta_7\,\text{HighSchoolRate} \\
+&+ \beta_8\,\text{Age65Plus} + \beta_9\,\text{Under18} + \beta_{10}\,\text{BroadbandRate} \\
+&+ \beta_{11}\,\text{CensusRegion} + \beta_{12}\,\text{MetroStatus} + \varepsilon
 \end{aligned}
 $$
 BIC = `r BIC(bic_mod)`
@@ -155,7 +157,7 @@ vif(bic_mod)
 plot(bic_mod)
 ```
 
-For the AIC model there where no major violations of linearity, constant variance, or normality of residuals, and no influential points. There was one instance of a VIF being above 5, which was for log(MedianIncome) (VIF = 5.2), suggesting moderate multicollinearity. Since our main goal is prediction and this was the only instance of VIF exceeding 5 in our model we decided to keep it. 
+For the BIC model there where no major violations of linearity, constant variance, or normality of residuals, and no influential points. There was 2 instances of a VIF being above 5, which was for log(MedianIncome) and log(MedianHomeValue), suggesting moderate multicollinearity. Since our main goal is prediction and they did not exceed 5 by a wide margin we kept them in. 
 
 ### Ridge
 

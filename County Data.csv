@@ -27,7 +27,7 @@ County,State,FIPS,MedianIncome,PerCapitaIncome,PovertyRate,MedianHomeValue,Media
 "Wabasha County, MN",Minnesota,27157,82007,43686,7,264400,830,24.2,3.7,11887,428,3.6,26.5,95.1,25.4,21,83.3,85.9,5.1,46.6,33.8,Midwest,West North Central,Metropolitan
 "Cheyenne County, CO",Colorado,8017,70865,42194,13.2,187500,926,15.1,2.6,918,20,2.2,26.1,92.2,24.4,24.8,72.6,90.6,13.1,53.2,17.6,West,Mountain,Nonmetropolitan
 "Lincoln County, MN",Minnesota,27081,69694,39497,12.3,164400,674,22,4.5,2952,123,4.2,25.7,94.2,27.4,22.1,81.4,88.3,6.6,44.8,29.9,Midwest,West North Central,Nonmetropolitan
-"Richmond County, NY",New York,36085,98333,44071,11.5,6755500,1733,43.1,4.2,247294,10400,4.2,35.7,88.4,19.3,20.4,67.7,91.1,5.2,55.15,46.23,Northeast,Middle Atlantic,Metropolitan
+"Richmond County, NY",New York,36085,98333,44071,11.5,675550,1733,43.1,4.2,247294,10400,4.2,35.7,88.4,19.3,20.4,67.7,91.1,5.2,55.15,46.23,Northeast,Middle Atlantic,Metropolitan
 "Stone County, MO",Missouri,29209,63520,35448,14.1,249000,896,27.1,5.7,14474,598,4.1,24.8,91.8,33.3,16.7,83.3,88.6,11.8,55.7,46.26,Midwest,West North Central,Nonmetropolitan
 "Cass County, MI",Michigan,26027,70443,39236,12.7,218000,916,24.4,5.2,22856,1111,4.9,21.8,90,24,20,81.6,88.6,7.7,47.7,40.77,Midwest,East North Central,Metropolitan
 "Clinton County, PA",Pennsylvania,42035,60816,32043,14.8,175900,820,23.6,4.8,17608,701,4,21.5,90.3,22.4,19.9,72.3,84.9,10.1,50,40.92,Northeast,Middle Atlantic,Micropolitan
@@ -81,7 +81,7 @@ County,State,FIPS,MedianIncome,PerCapitaIncome,PovertyRate,MedianHomeValue,Media
 "Cleveland County, NC",North Carolina,37045,58534,30294,16.3,200000,914,25.3,4.4,44004,1826,4.1,22,88.4,20.2,21.9,70.9,85,10.1,59.8,39.9,South,South Atlantic,Micropolitan
 "Hand County, SD",South Dakota,46059,74635,45342,5.2,159300,587,13.2,1.7,1802,28,1.6,28.4,95.1,24.2,25.3,65.5,85.9,6.3,44.9,22.7,Midwest,West North Central,Nonmetropolitan
 "Ralls County, MO",Missouri,29173,65388,31088,8.5,168200,749,22.2,3.8,5184,167,3.2,17,91.9,24.5,20.5,85.5,87.9,9.6,54,39,Midwest,West North Central,Micropolitan
-"Cass County, IN",Indiana,18017,88946,106397,8.7,118700,1535,22.3,5.9,17946,607,3.4,39.9,93.5,25,21.1,67.4,88,13.2,50.5,41.2,Midwest,East North Central,Micropolitan
+"Cass County, IN",Indiana,18017,56403,52264,11.1,118700,723,22.3,4.2,17946,607,3.4,16.5,85.6,20,23.9,67.4,88,13.2,50.5,41.2,Midwest,East North Central,Micropolitan
 "Franklin County, MS",Mississippi,28037,52939,33131,18.8,101900,725,33.4,5.1,2751,116,4.2,19,87.7,24.9,21.5,81.7,86.1,12.2,65.7,61.02,South,East South Central,Nonmetropolitan
 "Anderson County, KY",Kentucky,21005,74488,35735,9.5,225100,927,30.4,4.4,11976,514,4.3,26.2,90.5,16.9,23.4,77.6,88.7,7,55.8,47.2,South,East South Central,Micropolitan
 "Gasconade County, MO",Missouri,29073,64232,35800,12.1,179900,743,27.2,3.7,7204,218,3,18.1,91,26.2,21,80.9,85.2,10.7,55.1,43.39,Midwest,West North Central,Nonmetropolitan
@@ -222,7 +222,7 @@ County,State,FIPS,MedianIncome,PerCapitaIncome,PovertyRate,MedianHomeValue,Media
 "Lawrence County, AR",Arkansas,5075,44882,26551,21.2,98900,697,25.7,4.2,7177,273,3.8,14.5,83.2,20,22.7,66.6,86.1,11.6,61.1,50.01,South,West South Central,Nonmetropolitan
 "Brooks County, GA",Georgia,13027,46807,25859,25.4,139200,809,24.7,3.7,6501,227,3.5,15.8,84.5,22,20,71.7,74.8,19,66.9,51.7,South,South Atlantic,Metropolitan
 "Shelby County, KY",Kentucky,21211,82604,39890,9.9,304800,1033,27.2,3.9,25422,1078,4.2,32.8,89.8,18.8,22.6,73.9,91.6,8.2,53.3,48.03,South,East South Central,Metropolitan
-"Henderson County, TX",Texas,48213,33755,45533,37.3,211300,837,29.1,4.5,37643,1686,4.5,7.2,81.7,17.3,24.6,59.9,86.8,26,65.5,44.8,South,West South Central,Nonmetropolitan
+"Henderson County, TX",Texas,69543,33755,45533,14.7,211300,837,29.1,4.5,37643,1686,4.5,7.2,81.7,17.3,24.6,59.9,86.8,26,65.5,44.8,South,West South Central,Nonmetropolitan
 "Oktibbeha County, MS",Mississippi,28105,46695,30700,19.4,237700,915,20.7,4.1,22945,972,3.7,47,91.2,14.1,16.8,48,84.5,6.4,62.4,55.19,South,East South Central,Micropolitan
 "Maui County, HI",Hawaii,15009,97161,45622,9.9,904700,1916,23,4.25,82911,2096,2.5,31,93.2,23,20.5,65.6,90.2,4.7,76.5,17.1,West,Pacific,Metropolitan
 "Warrick County, IN",Indiana,18173,89844,47213,6.6,242500,1061,23.3,3.2,34076,988,2.9,35.2,95.1,21,22.7,82.4,91.8,5.4,56.3,48.93,Midwest,East North Central,Metropolitan
@@ -372,7 +372,7 @@ County,State,FIPS,MedianIncome,PerCapitaIncome,PovertyRate,MedianHomeValue,Media
 "Kings County, NY",New York,36047,80263,47575,19.2,905000,1833,41.7,5.4,1344005,66274,4.9,42.1,84.4,15.8,20.7,29.5,89.5,6.6,55.8,36.97,Northeast,Middle Atlantic,Metropolitan
 "Charlotte County, FL",Florida,12015,69952,42592,9,328900,1464,26.9,4.9,77751,4226,5.4,27,92.5,40.5,11.8,83.8,92,15.8,74.2,52.6,South,South Atlantic,Metropolitan
 "Chippewa County, MI",Michigan,26033,62217,30655,14.4,161900,797,17.4,6.1,17114,1065,6.2,23.3,92.6,21.3,17.7,75,87.8,6.9,42.4,34.46,Midwest,East North Central,Micropolitan
-"Faulk County, SD",South Dakota,46049,78523,87675,9.5,147500,820,16.9,4.9,1045,18,1.7,15.3,93.8,18.2,27,91.9,88.5,2.1,44,21.5,Northeast,East North Central,Nonmetropolitan
+"Faulk County, SD",South Dakota,46049,57750,37754,28.3,147500,820,16.9,1.6,1045,18,1.7,15.3,93.8,18.2,27,91.9,88.5,2.1,44,21.5,Northeast,East North Central,Nonmetropolitan
 "Beckham County, OK",Oklahoma,40009,53328,26421,20.2,143500,904,16.2,3.3,8867,291,3.3,12.9,82.8,18.3,22.8,67.8,88.8,15.9,57.95,28.77,South,West South Central,Micropolitan
 "Cedar County, IA",Iowa,19031,80602,41417,7.9,211300,879,24.8,2.6,10156,264,2.6,23.7,95.7,23.2,20.8,81.5,88.6,5.5,50.1,36.2,Midwest,West North Central,Nonmetropolitan
 "Washington County, VT",Vermont,50023,83449,47977,6.1,315000,1163,23.4,2.6,31305,721,2.3,48.1,96.4,24.1,16.9,73.7,91.6,4.1,42.2,45.73,Northeast,New England,Micropolitan
@@ -525,7 +525,7 @@ County,State,FIPS,MedianIncome,PerCapitaIncome,PovertyRate,MedianHomeValue,Media
 "Alamance County, NC",North Carolina,37001,65651,34547,13.8,241500,1064,25.9,3.9,83272,2981,3.6,28.7,89,18.7,21.1,65,90.2,11.8,59.25,45.4,South,South Atlantic,Metropolitan
 "Scott County, KY",Kentucky,21209,85158,41521,8.8,288500,1247,22.2,3.2,32169,1273,4,34.7,94.2,14.9,23.8,71.7,92,5.4,55.55,45.21,South,East South Central,Metropolitan
 "Saline County, MO",Missouri,29195,57931,29533,15.5,150500,739,17.5,3.6,11745,369,3.1,22.7,86.3,18.8,21.7,69.8,85.6,10.9,53.6,42.29,Midwest,West North Central,Micropolitan
-"Neosho County, KS",Kansas,20133,56618,33222,13.3,1113000,681,16.2,3.8,7800,290,3.7,23.3,92.8,21.7,23.5,77.2,85.6,9.6,60.4,42.42,Midwest,West North Central,Nonmetropolitan
+"Neosho County, KS",Kansas,20133,56618,33222,13.3,111300,681,16.2,3.8,7800,290,3.7,23.3,92.8,21.7,23.5,77.2,85.6,9.6,60.4,42.42,Midwest,West North Central,Nonmetropolitan
 "Lawrence County, IN",Indiana,18093,66468,35064,12.4,175000,845,27.2,3.6,22249,698,3.1,20.4,89.9,22.1,20.8,80.7,84.1,8.3,54.2,49.01,Midwest,East North Central,Micropolitan
 "Rush County, IN",Indiana,18139,66473,31606,11.4,166800,873,26.3,3.4,8472,254,3,18.6,91,20.8,22,74.9,85.8,8.9,51.6,44.49,Midwest,East North Central,Nonmetropolitan
 "Josephine County, OR",Oregon,41033,60098,35179,13.8,404300,1194,21.5,7.1,35256,2184,6.2,19.7,90.4,29.8,18.3,71.7,91.3,7.5,54.75,30.99,West,Pacific,Metropolitan
@@ -647,8 +647,8 @@ County,State,FIPS,MedianIncome,PerCapitaIncome,PovertyRate,MedianHomeValue,Media
 "Kingfisher County, OK",Oklahoma,40073,71975,36328,10.9,215800,891,21.8,2.5,8337,283,3.4,24.3,89.2,18.9,25.9,74.5,91.3,17,61.6,34.84,South,West South Central,Nonmetropolitan
 "Pottawatomie County, OK",Oklahoma,40125,61398,29238,15.9,165400,894,24.2,3.8,33307,1656,5,20.4,88.7,16.7,23.1,70.4,87.4,14.3,61.1,39.6,South,West South Central,Nonmetropolitan
 "Dade County, GA",Georgia,13083,64568,34347,11.6,198500,829,27.2,3.4,7476,214,2.9,18.4,88.6,22.5,19.5,80,87.4,13.4,60.3,56,South,South Atlantic,Metropolitan
-"Athens County, OH",Ohio,39009,53837,77403,7.7,185000,903,24.1,5.6,27180,909,3.3,35.4,91.8,14.7,14.9,61.9,85.1,9.3,52.2,41.6,Midwest,East North Central,Micropolitan
-"Benton County, MO",Missouri,29015,52567,32477,18.8,177900,773,31.5,5.4,7628,341,4.5,88.9,15,31.9,17.5,83.8,83.3,13.4,55.4,43.07,Midwest,West North Central,Nonmetropolitan
+"Athens County, OH",Ohio,39009,53837,45890,7.7,185000,903,24.1,5.6,27180,909,3.3,35.4,91.8,14.7,14.9,61.9,85.1,9.3,52.2,41.6,Midwest,East North Central,Micropolitan
+"Benton County, MO",Missouri,29015,52567,32477,18.8,177900,773,31.5,5.4,7628,341,4.5,15,88.9,31.9,17.5,83.8,83.3,13.4,55.4,43.07,Midwest,West North Central,Nonmetropolitan
 "Henry County, OH",Ohio,39069,80099,41771,7.9,168600,849,23.1,5.5,13498,365,2.7,19.5,93.1,22,22.5,82.5,87.7,7.2,50.5,36.5,Midwest,East North Central,Nonmetropolitan
 "Wilson County, NC",North Carolina,37195,56423,31996,17.6,186000,953,22.5,5.1,34077,1608,4.7,21.7,85.3,21.1,21.8,60,85.7,12.3,61.05,47.08,South,South Atlantic,Micropolitan
 "Muskogee County, OK",Oklahoma,40101,53619,26897,19.6,153200,849,22.1,4.7,25154,1435,5.7,18.8,87.7,19.7,23.2,66.5,79.4,14.5,61.12,45.91,South,West South Central,Micropolitan
@@ -702,4 +702,4 @@ County,State,FIPS,MedianIncome,PerCapitaIncome,PovertyRate,MedianHomeValue,Media
 "Wayne County, IL",Illinois,17191,55521,31813,14.3,110700,657,24.2,4.2,7478,368,4.9,16.3,89.6,23.1,22.6,78.4,83,9.1,57.1,46,Midwest,East North Central,Nonmetropolitan
 "Will County, IL",Illinois,17197,109984,47516,7.7,319600,1462,31.4,4.6,384206,18492,4.8,37.5,91.8,16.7,22.3,82.8,94.1,6.4,50.6,40.9,Midwest,East North Central,Metropolitan
 "Ramsey County, MN",Minnesota,27123,81568,46355,13.3,326600,1329,21.4,3.8,289255,12109,4.2,45.6,91.7,17.5,21.8,66.1,92.4,7.2,43.8,29.11,Midwest,West North Central,Metropolitan
-"Champaign County, IL",Illinois,17073,63683,38439,18.8,211500,1051,16.9,4.1,107336,42845,4,46.2,95.1,15.1,18.5,54,90.5,6.4,50.9,39.68,Midwest,East North Central,Metropolitan
+"Champaign County, IL",Illinois,17073,63683,38439,18.8,211500,1051,16.9,4.1,107336,4462,4,46.2,95.1,15.1,18.5,54,90.5,6.4,50.9,39.68,Midwest,East North Central,Metropolitan
