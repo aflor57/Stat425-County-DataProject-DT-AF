@@ -3,8 +3,8 @@ title: "Predicting Commute Time"
 author: "Andy Flores & Dillon Tan"
 date: "`r Sys.Date()`"
 output:
-  pdf_document: default
   html_document: default
+  pdf_document: default
 ---
 
 \newpage
@@ -27,11 +27,21 @@ county_data = read_csv("county data.csv")
 
 ## Data Exploration 
 
-When we started to explore the data we noticed various problems with it. We viewed many outliers, many of which were input errors made by fellow students. We caught the following observations and updated them according: 
+```{r, echo = F}
+county_data_og <- read_csv("county_data_original.csv")
+skewed <- c("MedianHomeValue", "MedianRent", "LaborForce2026", "Unemployed2026")
+county_data_og %>%
+  mutate(across(all_of(skewed), log)) %>%
+  select(County, where(is.numeric), -FIPS) %>%
+  pivot_longer(-County, names_to = "variable", values_to = "value") %>%
+  group_by(variable) %>%
+  mutate(rz = (value - median(value)) / mad(value)) %>%
+  filter(abs(rz) > 5) %>%
+  arrange(desc(abs(rz)))
+```
 
-  - Commute Time observation suggesting Cass County, IN was 1500. 
-  - Median Home Value observation of Richmond County, NY forgot a 0.
-  - Bachelor Rate and High School Rate of Benton County, MO, were accidentally swapped.
+
+When we started to explore the data we noticed various problems with it. We viewed many outliers, many of which were input errors made by fellow students. To combat this we filtered out observations that we thought seemed suspicious and then check and updated them by hand.  
 
 ```{r, echo=F, fig.width=5, fig.height=3.5, fig.align="center"}
 num_data <- county_data |>
